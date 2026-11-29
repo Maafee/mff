@@ -1749,7 +1749,52 @@ body.menu-open .nav-toggle span:nth-child(3) {
     color: var(--text);
 }
 
-.stop-card > p:not(.stop-note) {
+.stop-toggle {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 7px 12px;
+    border: 1px solid var(--border-accent);
+    border-radius: 999px;
+    background: rgba(255, 192, 203, 0.06);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.stop-toggle:hover {
+    border-color: rgba(255, 192, 203, 0.5);
+    background: rgba(255, 192, 203, 0.12);
+}
+
+.stop-chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.25s var(--ease-out);
+}
+
+.stop.is-open .stop-chevron {
+    transform: rotate(180deg);
+}
+
+.lane-field .stop-toggle {
+    border-color: rgba(185, 167, 255, 0.35);
+    background: rgba(185, 167, 255, 0.07);
+    color: var(--accent-2);
+}
+
+.lane-field .stop-toggle:hover {
+    border-color: rgba(185, 167, 255, 0.55);
+    background: rgba(185, 167, 255, 0.13);
+}
+
+.stop-body > p:not(.stop-note) {
     color: var(--text-soft);
     font-size: 0.88rem;
     line-height: 1.55;
@@ -3127,8 +3172,17 @@ body.modal-open .cursor {
     }
 
     .journey-filter {
-        flex-direction: column;
-        align-items: stretch;
+        position: sticky;
+        top: calc(var(--header-h) + 6px);
+        z-index: 30;
+        flex-direction: row;
+        justify-content: center;
+        margin: 0 -8px 22px;
+        padding: 8px;
+        border-radius: 999px;
+        background: rgba(10, 10, 12, 0.82);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
     }
 
     .filter-group {
@@ -3136,7 +3190,27 @@ body.modal-open .cursor {
     }
 
     .journey-status {
-        justify-content: center;
+        display: none;
+    }
+
+    /* Su mobile il filtro nasconde davvero il binario non scelto */
+    .journey[data-filter="school"] .lane-field,
+    .journey[data-filter="field"] .lane-school {
+        display: none;
+    }
+
+    /* Tappe compatte: i dettagli si aprono con un tocco */
+    .js .stop-toggle {
+        display: inline-flex;
+    }
+
+    .js .stop-body {
+        display: none;
+    }
+
+    .js .stop.is-open .stop-body {
+        display: block;
+        margin-top: 12px;
     }
 
     /* Web */
@@ -3481,7 +3555,20 @@ body.modal-open .cursor {
 
     .cv-modal,
     .edit-btn,
-    .cv-thumb-cta {
+    .cv-thumb-cta,
+    .journey-filter,
+    .stop-toggle {
         display: none !important;
+    }
+
+    /* In stampa si vedono sempre entrambi i binari e tutte le competenze */
+    .journey[data-filter="school"] .lane-field,
+    .journey[data-filter="field"] .lane-school {
+        display: block;
+    }
+
+    .js .stop-body,
+    .stop-body {
+        display: block !important;
     }
 }

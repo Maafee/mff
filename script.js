@@ -559,13 +559,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (journey) {
         const journeyButtons = Array.from(journey.querySelectorAll("[data-filter]"));
         const journeyStatus = journey.querySelector("[data-journey-status]");
+        const mobileJourney = window.matchMedia("(max-width: 860px)");
         const journeyLabels = {
             all: "Tutto il percorso",
             school: "In evidenza: formazione scolastica",
             field: "In evidenza: esperienze e autoformazione"
         };
 
-        const setJourneyFilter = (value) => {
+        const setJourneyFilter = (value, options = {}) => {
             if (!journeyLabels[value]) return;
 
             journey.dataset.filter = value;
@@ -579,10 +580,42 @@ document.addEventListener("DOMContentLoaded", () => {
             if (journeyStatus) {
                 journeyStatus.textContent = journeyLabels[value];
             }
+
+            if (options.scroll && mobileJourney.matches) {
+                const top = journey.getBoundingClientRect().top + window.scrollY - 84;
+                window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+            }
         };
 
         journeyButtons.forEach((button) => {
-            button.addEventListener("click", () => setJourneyFilter(button.dataset.filter));
+            button.addEventListener("click", () =>
+                setJourneyFilter(button.dataset.filter, { scroll: true })
+            );
+        });
+
+        // Su mobile le tappe diventano compatte: i dettagli si aprono su richiesta.
+        journey.querySelectorAll(".stop").forEach((stop) => {
+            const toggle = stop.querySelector(".stop-toggle");
+            if (!toggle) return;
+
+            const label = toggle.querySelector(".stop-toggle-label");
+            const count = stop.querySelectorAll(".skill-tags li").length;
+            const word = count === 1 ? "competenza" : "competenze";
+
+            const setLabel = (open) => {
+                if (label) {
+                    label.textContent = `${open ? "Nascondi" : "Mostra"} ${count} ${word}`;
+                }
+            };
+
+            setLabel(false);
+
+            toggle.addEventListener("click", () => {
+                const open = !stop.classList.contains("is-open");
+                stop.classList.toggle("is-open", open);
+                toggle.setAttribute("aria-expanded", String(open));
+                setLabel(open);
+            });
         });
     }
 
